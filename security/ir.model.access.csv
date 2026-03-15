@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_documents_document_admin,documents.document,model_documents_document,documents.group_documents_admin,1,1,1,1
+access_documents_document_user,documents.document,model_documents_document,base.group_user,0,0,0,0
+access_documents_etiquette_admin,documents.etiquette,model_documents_etiquette,documents.group_documents_admin,1,1,1,1
+access_documents_etiquette_user,documents.etiquette,model_documents_etiquette,base.group_user,0,0,0,0
+access_documents_state_admin,documents.state,model_documents_state,documents.group_documents_admin,1,1,1,1
+access_documents_state_user,documents.state,model_documents_state,base.group_user,0,0,0,0

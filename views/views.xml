@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- VUE LISTE STATE -->
+        <record id="view_documents_state_list" model="ir.ui.view">
+            <field name="name">documents.state.list</field>
+            <field name="model">documents.state</field>
+            <field name="arch" type="xml">
+                <list editable="bottom">
+                    <field name="name"/>
+                    <field name="color" widget="color_picker"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ACTION STATE -->
+        <record id="documents_state_action" model="ir.actions.act_window">
+            <field name="name">États</field>
+            <field name="res_model">documents.state</field>
+            <field name="view_mode">list</field>
+            <field name="path">documents-states</field>
+        </record>
+
+        <!-- VUE LISTE ETIQUETTE -->
+        <record id="view_documents_etiquette_list" model="ir.ui.view">
+            <field name="name">documents.etiquette.list</field>
+            <field name="model">documents.etiquette</field>
+            <field name="arch" type="xml">
+                <list editable="bottom">
+                    <field name="name"/>
+                    <field name="color" widget="color_picker"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ACTION ETIQUETTE -->
+        <record id="documents_etiquette_action" model="ir.actions.act_window">
+            <field name="name">Étiquettes</field>
+            <field name="res_model">documents.etiquette</field>
+            <field name="view_mode">list</field>
+            <field name="path">documents-etiquettes</field>
+        </record>
+
+        <!-- VUE LISTE DOCUMENT -->
+        <record id="view_documents_document_list" model="ir.ui.view">
+            <field name="name">documents.document.list</field>
+            <field name="model">documents.document</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                    <field name="state_color" column_invisible="1"/>
+                    <field name="state_id" widget="badge" options="{'color_field': 'state_color'}"/>
+                    <field name="etiquette_color" column_invisible="1"/>
+                    <field name="etiquette_id" widget="badge" options="{'color_field': 'etiquette_color'}"/>
+                    <field name="projet_ids" widget="many2many_tags"/>
+                    <field name="people_ids" widget="many2many_tags"/>
+                    <field name="fichier" column_invisible="1"/>
+                    <button name="action_open_fichier" type="object"
+                            icon="fa-external-link"
+                            title="Ouvrir dans un onglet"
+                            invisible="not fichier"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- VUE KANBAN DOCUMENT -->
+        <record id="view_documents_document_kanban" model="ir.ui.view">
+            <field name="name">documents.document.kanban</field>
+            <field name="model">documents.document</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="etiquette_id">
+                    <field name="id"/>
+                    <field name="name"/>
+                    <field name="etiquette_id"/>
+                    <field name="etiquette_color"/>
+                    <field name="state_id"/>
+                    <field name="state_color"/>
+                    <field name="projet_ids"/>
+                    <field name="people_ids"/>
+                    <field name="fichier"/>
+                    <field name="fichier_nom"/>
+                    <templates>
+                        <t t-name="card" class="mb-3">
+                            <!-- HEADER : Nom -->
+                            <div class="mb-2">
+                                <strong style="font-size: 15px; word-break: break-word;"><field name="name"/></strong>
+                            </div>
+
+                            <hr style="margin: 6px 0;"/>
+
+                            <!-- PROJET + CONCERNÉES -->
+                            <t t-if="record.projet_ids.value">
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    <i class="fa fa-briefcase text-muted me-1" style="font-size:11px;"/>
+                                    <field name="projet_ids" widget="many2many_tags"/>
+                                </div>
+                            </t>
+                            <t t-if="record.people_ids.value">
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    <i class="fa fa-users text-muted me-1" style="font-size:11px;"/>
+                                    <field name="people_ids" widget="many2many_tags"/>
+                                </div>
+                            </t>
+
+                            <!-- FOOTER : btn gauche + état droite -->
+                            <div class="d-flex justify-content-between align-items-center mt-2 pt-1" style="border-top: 1px solid #eee;">
+                                <t t-if="record.fichier.value">
+                                    <button name="action_open_fichier" type="object"
+                                            icon="fa-external-link"
+                                            title="Ouvrir dans un onglet"
+                                            class="btn btn-sm btn-light"/>
+                                </t>
+                                <t t-else="">
+                                    <span/>
+                                </t>
+                                <field name="state_id" widget="badge" options="{'color_field': 'state_color'}"/>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- VUE GRAPH DOCUMENT -->
+        <record id="view_documents_document_graph" model="ir.ui.view">
+            <field name="name">solidserv.document.graph</field>
+            <field name="model">documents.document</field>
+            <field name="arch" type="xml">
+                <graph string="Documents par étiquette" type="bar">
+                    <field name="etiquette_id" type="row"/>
+                    <field name="id" type="measure"/>
+                </graph>
+            </field>
+        </record>
+
+        <!-- FORM DOCUMENT -->
+        <record id="view_documents_document_form" model="ir.ui.view">
+            <field name="name">documents.document.form</field>
+            <field name="model">documents.document</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <div class="row mt16">
+
+                                <!-- INFOS A GAUCHE -->
+                                <div class="col-12 col-lg-6">
+                                    <group string="Identité">
+                                        <field name="name"/>
+                                        <field name="etiquette_id" widget="selection"/>
+                                    </group>
+                                    <group string="Contexte">
+                                        <field name="state_id" widget="selection"/>
+                                        <field name="projet_ids" widget="many2many_tags" placeholder="Ajouter des projets..."/>
+                                        <field name="people_ids" widget="many2many_tags" placeholder="Ajouter des concernées..."/>
+                                    </group>
+                                    <group string="Fichier">
+                                        <field name="fichier" widget="binary" filename="fichier_nom"/>
+                                        <button name="action_open_fichier" type="object"
+                                                string="Ouvrir dans un onglet"
+                                                icon="fa-external-link"
+                                                class="btn btn-sm btn-secondary"
+                                                invisible="not fichier"/>
+                                    </group>
+                                </div>
+                                <!-- PREVIEW A DROITE -->
+                                <div class="col-12 col-lg-6">
+                                        <field name="fichier"
+                                               widget="pdf_viewer"
+                                               filename="fichier_nom"
+                                               style="min-height: 600px"/>
+                                </div>
+
+                            </div>
+                        </group>
+                        <notebook>
+                            <page string="Notes Internes" name="notes_page">
+                                <field name="notes" widget="html" options="{'safe': True}"/>
+                            </page>
+                            <page string="Description" name="content_page">
+                                <field name="content" placeholder="Écrivez votre description ici..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- ACTION DOCUMENT -->
+        <record id="documents_document_action" model="ir.actions.act_window">
+            <field name="name">Documents</field>
+            <field name="res_model">documents.document</field>
+            <field name="view_mode">kanban,list,form,graph</field>
+            <field name="path">documents</field>
+        </record>
+
+        <!-- SIDE BAR -->
+        <menuitem name="Documents" id="documents_base_menu"
+                  web_icon="documents,static/description/icon.png"
+                  groups="documents.group_documents_admin"/>
+
+        <!-- NAV BAR -->
+        <menuitem name="Documents" id="documents_document_menu"
+                  parent="documents_base_menu"
+                  action="documents_document_action"
+                  groups="documents.group_documents_admin"/>
+
+        <!-- NAV BAR > CONFIG -->
+        <menuitem name="Configuration" id="documents_config_menu"
+                  parent="documents_base_menu"
+                  sequence="100"
+                  groups="documents.group_documents_admin"/>
+
+        <menuitem name="Étiquettes" id="documents_etiquette_menu"
+                  parent="documents_config_menu"
+                  action="documents_etiquette_action"
+                  groups="documents.group_documents_admin"/>
+
+        <!-- MENU CONFIG -->
+        <menuitem name="États" id="documents_state_menu"
+                  parent="documents_config_menu"
+                  action="documents_state_action"
+                  groups="documents.group_documents_admin"/>
+
+    </data>
+</odoo>
